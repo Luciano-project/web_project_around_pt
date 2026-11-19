@@ -36,15 +36,12 @@ const descriptionInput = editProfileForm.querySelector(
   ".popup__input_type_description",
 );
 
-
 function openModal(modal) {
   modal.classList.add("popup_is-opened");
-  console.log("Modal opened");
 }
 
 function closeModal(modal) {
   modal.classList.remove("popup_is-opened");
-  console.log("Modal closed");
 }
 
 function fillProfileForm() {
@@ -57,12 +54,19 @@ function handleOpenEditModal() {
   fillProfileForm();
 }
 
+function handleProfileFormSubmit(e) {
+  e.preventDefault();
+  profileTitle.textContent = nameInput.value;
+  profileDescription.textContent = descriptionInput.value;
+  closeModal(editProfileModal);
+}
+
 profileEditButton.addEventListener("click", handleOpenEditModal);
 editProfileCloseButton.addEventListener("click", function (){
   closeModal(editProfileModal);
 });
 
-
+editProfileForm.addEventListener("submit", handleProfileFormSubmit);
 
 initialCards.forEach(function (card) {
   console.log(card.name);
