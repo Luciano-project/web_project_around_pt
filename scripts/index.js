@@ -26,8 +26,11 @@ const initialCards = [
 ];
 
 const profileEditButton = document.querySelector(".profile__edit-button");
+const profileAddButton = document.querySelector(".profile__add-button");
 const editProfileModal = document.querySelector("#edit-popup");
-const editProfileCloseButton = editProfileModal.querySelector(".popup__close");
+const newCardModal = document.querySelector("#new-card-popup");
+const imageModal = document.querySelector("#image-popup");
+const closeButtons = document.querySelectorAll(".popup__close");
 const profileTitle = document.querySelector(".profile__title");
 const profileDescription = document.querySelector(".profile__description");
 const editProfileForm = editProfileModal.querySelector(".popup__form");
@@ -35,6 +38,15 @@ const nameInput = editProfileForm.querySelector(".popup__input_type_name");
 const descriptionInput = editProfileForm.querySelector(
   ".popup__input_type_description",
 );
+const newCardForm = newCardModal.querySelector(".popup__form");
+const cardNameInput = newCardForm.querySelector(".popup__input_type_card-name");
+const cardLinkInput = newCardForm.querySelector(".popup__input_type_url");
+const imageModalPicture = imageModal.querySelector(".popup__image");
+const imageModalCaption = imageModal.querySelector(".popup__caption");
+const cardsContainer = document.querySelector(".cards__list");
+const cardTemplate = document
+  .querySelector("#card-template")
+  .content.querySelector(".card");
 
 function openModal(modal) {
   modal.classList.add("popup_is-opened");
@@ -54,20 +66,80 @@ function handleOpenEditModal() {
   fillProfileForm();
 }
 
-function handleProfileFormSubmit(e) {
-  e.preventDefault();
+function handleProfileFormSubmit(evt) {
+  evt.preventDefault();
   profileTitle.textContent = nameInput.value;
   profileDescription.textContent = descriptionInput.value;
   closeModal(editProfileModal);
 }
 
+function handleLikeButtonClick(evt) {
+  evt.target.classList.toggle("card__like-button_is-active");
+}
+
+function handleDeleteButtonClick(evt) {
+  evt.target.closest(".card").remove();
+}
+
+function fillImageModal(cardData) {
+  imageModalPicture.src = cardData.link;
+  imageModalPicture.alt = cardData.name;
+  imageModalCaption.textContent = cardData.name;
+}
+
+function handleCardImageClick(cardData) {
+  fillImageModal(cardData);
+  openModal(imageModal);
+}
+
+function getCardElement(
+  cardData = { name: "Lugar sem nome", link: "./images/placeholder.jpg" },
+) {
+  const cardElement = cardTemplate.cloneNode(true);
+  const cardImage = cardElement.querySelector(".card__image");
+  const cardTitle = cardElement.querySelector(".card__title");
+  const likeButton = cardElement.querySelector(".card__like-button");
+  const deleteButton = cardElement.querySelector(".card__delete-button");
+
+  cardImage.src = cardData.link;
+  cardImage.alt = cardData.name;
+  cardTitle.textContent = cardData.name;
+
+  likeButton.addEventListener("click", handleLikeButtonClick);
+  deleteButton.addEventListener("click", handleDeleteButtonClick);
+  cardImage.addEventListener("click", function () {
+    handleCardImageClick(cardData);
+  });
+
+  return cardElement;
+}
+
+function renderCard(cardData) {
+  cardsContainer.prepend(getCardElement(cardData));
+}
+
+function handleNewCardFormSubmit(evt) {
+  evt.preventDefault();
+  renderCard({ name: cardNameInput.value, link: cardLinkInput.value });
+  newCardForm.reset();
+  closeModal(newCardModal);
+}
+
 profileEditButton.addEventListener("click", handleOpenEditModal);
-editProfileCloseButton.addEventListener("click", function (){
-  closeModal(editProfileModal);
+profileAddButton.addEventListener("click", function () {
+  openModal(newCardModal);
+});
+
+closeButtons.forEach(function (closeButton) {
+  const modal = closeButton.closest(".popup");
+  closeButton.addEventListener("click", function () {
+    closeModal(modal);
+  });
 });
 
 editProfileForm.addEventListener("submit", handleProfileFormSubmit);
+newCardForm.addEventListener("submit", handleNewCardFormSubmit);
 
-initialCards.forEach(function (card) {
-  console.log(card.name);
+initialCards.forEach(function (cardData) {
+  cardsContainer.append(getCardElement(cardData));
 });
