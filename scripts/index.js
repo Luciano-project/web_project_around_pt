@@ -25,11 +25,21 @@ const initialCards = [
   },
 ];
 
+const validationConfig = {
+  formSelector: ".popup__form",
+  inputSelector: ".popup__input",
+  submitButtonSelector: ".popup__button",
+  inactiveButtonClass: "popup__button_disabled",
+  inputErrorClass: "popup__input_type_error",
+  errorClass: "popup__error_visible",
+};
+
 const profileEditButton = document.querySelector(".profile__edit-button");
 const profileAddButton = document.querySelector(".profile__add-button");
 const editProfileModal = document.querySelector("#edit-popup");
 const newCardModal = document.querySelector("#new-card-popup");
 const imageModal = document.querySelector("#image-popup");
+const modals = document.querySelectorAll(".popup");
 const closeButtons = document.querySelectorAll(".popup__close");
 const profileTitle = document.querySelector(".profile__title");
 const profileDescription = document.querySelector(".profile__description");
@@ -48,12 +58,26 @@ const cardTemplate = document
   .querySelector("#card-template")
   .content.querySelector(".card");
 
+function handleEscapeKey(evt) {
+  if (evt.key === "Escape") {
+    closeModal(document.querySelector(".popup_is-opened"));
+  }
+}
+
+function handleOverlayClick(evt) {
+  if (evt.target === evt.currentTarget) {
+    closeModal(evt.currentTarget);
+  }
+}
+
 function openModal(modal) {
   modal.classList.add("popup_is-opened");
+  document.addEventListener("keydown", handleEscapeKey);
 }
 
 function closeModal(modal) {
   modal.classList.remove("popup_is-opened");
+  document.removeEventListener("keydown", handleEscapeKey);
 }
 
 function fillProfileForm() {
@@ -62,8 +86,14 @@ function fillProfileForm() {
 }
 
 function handleOpenEditModal() {
-  openModal(editProfileModal);
   fillProfileForm();
+  resetValidation(editProfileForm, validationConfig);
+  openModal(editProfileModal);
+}
+
+function handleOpenNewCardModal() {
+  resetValidation(newCardForm, validationConfig);
+  openModal(newCardModal);
 }
 
 function handleProfileFormSubmit(evt) {
@@ -92,9 +122,7 @@ function handleCardImageClick(cardData) {
   openModal(imageModal);
 }
 
-function getCardElement(
-  cardData = { name: "Lugar sem nome", link: "./images/placeholder.jpg" },
-) {
+function getCardElement(cardData) {
   const cardElement = cardTemplate.cloneNode(true);
   const cardImage = cardElement.querySelector(".card__image");
   const cardTitle = cardElement.querySelector(".card__title");
@@ -126,8 +154,10 @@ function handleNewCardFormSubmit(evt) {
 }
 
 profileEditButton.addEventListener("click", handleOpenEditModal);
-profileAddButton.addEventListener("click", function () {
-  openModal(newCardModal);
+profileAddButton.addEventListener("click", handleOpenNewCardModal);
+
+modals.forEach(function (modal) {
+  modal.addEventListener("mousedown", handleOverlayClick);
 });
 
 closeButtons.forEach(function (closeButton) {
@@ -139,6 +169,8 @@ closeButtons.forEach(function (closeButton) {
 
 editProfileForm.addEventListener("submit", handleProfileFormSubmit);
 newCardForm.addEventListener("submit", handleNewCardFormSubmit);
+
+enableValidation(validationConfig);
 
 initialCards.forEach(function (cardData) {
   cardsContainer.append(getCardElement(cardData));
