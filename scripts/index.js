@@ -1,3 +1,5 @@
+import {openModal, closeModal, handleOverlayClick} from "./utils.js";
+
 const initialCards = [
   {
     name: "Vale de Yosemite",
@@ -58,27 +60,6 @@ const cardTemplate = document
   .querySelector("#card-template")
   .content.querySelector(".card");
 
-function handleEscapeKey(evt) {
-  if (evt.key === "Escape") {
-    closeModal(document.querySelector(".popup_is-opened"));
-  }
-}
-
-function handleOverlayClick(evt) {
-  if (evt.target === evt.currentTarget) {
-    closeModal(evt.currentTarget);
-  }
-}
-
-function openModal(modal) {
-  modal.classList.add("popup_is-opened");
-  document.addEventListener("keydown", handleEscapeKey);
-}
-
-function closeModal(modal) {
-  modal.classList.remove("popup_is-opened");
-  document.removeEventListener("keydown", handleEscapeKey);
-}
 
 function fillProfileForm() {
   nameInput.value = profileTitle.textContent;
