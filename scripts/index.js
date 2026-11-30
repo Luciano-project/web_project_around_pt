@@ -142,8 +142,8 @@ function getCardElement(cardData) {
   return cardElement;
 }
 
-function renderCard(cardData) {
-  cardsContainer.prepend(getCardElement(cardData));
+function renderCard(cardData, method = "prepend") {
+  cardsContainer[method](getCardElement(cardData));
 }
 
 function handleNewCardFormSubmit(evt) {
@@ -173,5 +173,5 @@ newCardForm.addEventListener("submit", handleNewCardFormSubmit);
 enableValidation(validationConfig);
 
 initialCards.forEach(function (cardData) {
-  cardsContainer.append(getCardElement(cardData));
+  renderCard(cardData, "append");
 });
