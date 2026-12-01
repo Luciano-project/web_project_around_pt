@@ -1,4 +1,6 @@
-import {openModal, closeModal, handleOverlayClick} from "./utils.js";
+import { openModal, closeModal, handleOverlayClick } from "./utils.js";
+import { FormValidator } from "./FormValidator.js";
+import { Card } from "./Card.js";
 
 const initialCards = [
   {
@@ -28,7 +30,6 @@ const initialCards = [
 ];
 
 const validationConfig = {
-  formSelector: ".popup__form",
   inputSelector: ".popup__input",
   submitButtonSelector: ".popup__button",
   inactiveButtonClass: "popup__button_disabled",
@@ -40,7 +41,6 @@ const profileEditButton = document.querySelector(".profile__edit-button");
 const profileAddButton = document.querySelector(".profile__add-button");
 const editProfileModal = document.querySelector("#edit-popup");
 const newCardModal = document.querySelector("#new-card-popup");
-const imageModal = document.querySelector("#image-popup");
 const modals = document.querySelectorAll(".popup");
 const closeButtons = document.querySelectorAll(".popup__close");
 const profileTitle = document.querySelector(".profile__title");
@@ -53,13 +53,13 @@ const descriptionInput = editProfileForm.querySelector(
 const newCardForm = newCardModal.querySelector(".popup__form");
 const cardNameInput = newCardForm.querySelector(".popup__input_type_card-name");
 const cardLinkInput = newCardForm.querySelector(".popup__input_type_url");
-const imageModalPicture = imageModal.querySelector(".popup__image");
-const imageModalCaption = imageModal.querySelector(".popup__caption");
 const cardsContainer = document.querySelector(".cards__list");
-const cardTemplate = document
-  .querySelector("#card-template")
-  .content.querySelector(".card");
 
+const editProfileFormValidator = new FormValidator(
+  validationConfig,
+  editProfileForm,
+);
+const newCardFormValidator = new FormValidator(validationConfig, newCardForm);
 
 function fillProfileForm() {
   nameInput.value = profileTitle.textContent;
@@ -68,12 +68,12 @@ function fillProfileForm() {
 
 function handleOpenEditModal() {
   fillProfileForm();
-  resetValidation(editProfileForm, validationConfig);
+  editProfileFormValidator.resetValidation();
   openModal(editProfileModal);
 }
 
 function handleOpenNewCardModal() {
-  resetValidation(newCardForm, validationConfig);
+  newCardFormValidator.resetValidation();
   openModal(newCardModal);
 }
 
@@ -84,47 +84,9 @@ function handleProfileFormSubmit(evt) {
   closeModal(editProfileModal);
 }
 
-function handleLikeButtonClick(evt) {
-  evt.target.classList.toggle("card__like-button_is-active");
-}
-
-function handleDeleteButtonClick(evt) {
-  evt.target.closest(".card").remove();
-}
-
-function fillImageModal(cardData) {
-  imageModalPicture.src = cardData.link;
-  imageModalPicture.alt = cardData.name;
-  imageModalCaption.textContent = cardData.name;
-}
-
-function handleCardImageClick(cardData) {
-  fillImageModal(cardData);
-  openModal(imageModal);
-}
-
-function getCardElement(cardData) {
-  const cardElement = cardTemplate.cloneNode(true);
-  const cardImage = cardElement.querySelector(".card__image");
-  const cardTitle = cardElement.querySelector(".card__title");
-  const likeButton = cardElement.querySelector(".card__like-button");
-  const deleteButton = cardElement.querySelector(".card__delete-button");
-
-  cardImage.src = cardData.link;
-  cardImage.alt = cardData.name;
-  cardTitle.textContent = cardData.name;
-
-  likeButton.addEventListener("click", handleLikeButtonClick);
-  deleteButton.addEventListener("click", handleDeleteButtonClick);
-  cardImage.addEventListener("click", function () {
-    handleCardImageClick(cardData);
-  });
-
-  return cardElement;
-}
-
 function renderCard(cardData, method = "prepend") {
-  cardsContainer[method](getCardElement(cardData));
+  const card = new Card(cardData, "#card-template");
+  cardsContainer[method](card.generateCard());
 }
 
 function handleNewCardFormSubmit(evt) {
@@ -151,7 +113,8 @@ closeButtons.forEach(function (closeButton) {
 editProfileForm.addEventListener("submit", handleProfileFormSubmit);
 newCardForm.addEventListener("submit", handleNewCardFormSubmit);
 
-enableValidation(validationConfig);
+editProfileFormValidator.setEventListeners();
+newCardFormValidator.setEventListeners();
 
 initialCards.forEach(function (cardData) {
   renderCard(cardData, "append");
